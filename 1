@@ -1,0 +1,151 @@
+<!-- ⚠️ IMPORTANT: This is plain HTML/JS, NOT React. Save this file as .html, not .tsx or .jsx. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Force Study — Matching Game & Printable Worksheet 🌟</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to bottom, #ffe4f1, #f0e7ff, #e4f1ff);
+    color: #333;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { color: #7b5ce6; }
+  .container { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+  .column { margin: 10px; }
+  .card {
+    background: white;
+    border: 2px solid #d6c8ff;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 5px;
+    width: 200px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: scale(1.05); }
+  .score { font-weight: bold; margin-top: 10px; color: #5e3bb4; }
+  button {
+    background: #c79fff;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #b589ff; }
+  .worksheet { margin-top: 30px; background: #fff; border-radius: 10px; padding: 15px; text-align: left; max-width: 600px; margin-inline: auto; }
+</style>
+</head>
+<body>
+<audio id="bgm" autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-slowmotion.mp3" type="audio/mpeg">
+</audio>
+<h1>🌟 Force Study — Matching Game & Printable Worksheet 🌟</h1>
+<p>Play every day, bestie! Click the words and definitions to match 💖</p>
+<div class="container">
+  <div class="column" id="words"></div>
+  <div class="column" id="defs"></div>
+</div>
+<button id="checkBtn">✅ Check</button>
+<button id="hintBtn">💡 Hint</button>
+<button id="resetBtn">🔄 Reset</button>
+<button id="downloadBtn">📄 Download Worksheet</button>
+<div class="score" id="score"></div>
+<div class="worksheet" id="worksheet">
+  <h2>📝 Printable Worksheet</h2>
+  <ol id="worksheet-list"></ol>
+</div>
+<script>
+(function(){
+  const vocab = [
+    {word: 'Force', def: 'A push or pull that makes an object move, stop, or change direction.'},
+    {word: 'Weight', def: 'The pull of gravity on an object.'},
+    {word: 'Friction', def: 'A force that slows motion between touching surfaces.'},
+    {word: 'Surface Texture', def: 'How smooth or rough a surface is — affects friction.'},
+    {word: 'Ramp', def: 'A slanted surface that makes lifting or moving a load easier.'},
+    {word: 'Load', def: 'The object being moved by a force.'},
+    {word: 'Balanced Forces', def: 'Equal forces acting in opposite directions — no movement.'},
+    {word: 'Equilibrium', def: 'When all forces are balanced; no change in motion.'},
+    {word: 'Unbalanced Forces', def: 'Forces that are not equal — cause a change in motion.'}
+  ];
+
+  let shuffledDefs = [];
+  let matches = {};
+  let selectedWord = null;
+
+  function shuffle(array){ return array.sort(()=>Math.random()-0.5); }
+
+  function init(){
+    shuffledDefs = shuffle([...vocab]);
+    document.getElementById('words').innerHTML = '';
+    document.getElementById('defs').innerHTML = '';
+
+    vocab.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'card';
+      btn.textContent = v.word;
+      btn.onclick = () => selectedWord = v.word;
+      document.getElementById('words').appendChild(btn);
+    });
+
+    shuffledDefs.forEach(v => {
+      const btn = document.createElement('button');
+      btn.className = 'card';
+      btn.textContent = v.def;
+      btn.onclick = () => {
+        if(selectedWord){
+          matches[selectedWord] = v.def;
+          selectedWord = null;
+          checkAnswers();
+        }
+      };
+      document.getElementById('defs').appendChild(btn);
+    });
+
+    document.getElementById('worksheet-list').innerHTML = vocab.map(v => `<li>${v.word}: __________</li>`).join('');
+    document.getElementById('score').textContent = '';
+    selectedWord = null;
+  }
+
+  function checkAnswers(){
+    let correct = 0;
+    vocab.forEach(v => { if(matches[v.word] === v.def) correct++; });
+    document.getElementById('score').textContent = `Score: ${correct}/${vocab.length}`;
+  }
+
+  function giveHint(){
+    for(const v of vocab){ if(!matches[v.word]){ matches[v.word] = v.def; break; } }
+    checkAnswers();
+  }
+
+  function resetGame(){ matches={}; init(); }
+
+  function downloadWorksheet(){
+    let content = 'Force Study Worksheet\n\n';
+    vocab.forEach(v => content += `${v.word}: ____________________\n`);
+    const blob = new Blob([content], {type: 'text/plain'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Force_Study_Worksheet.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  document.getElementById('checkBtn').onclick = checkAnswers;
+  document.getElementById('hintBtn').onclick = giveHint;
+  document.getElementById('resetBtn').onclick = resetGame;
+  document.getElementById('downloadBtn').onclick = downloadWorksheet;
+
+  window.onload = init;
+})();
+</script>
+</body>
+</html>
